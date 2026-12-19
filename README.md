@@ -17,10 +17,64 @@
 
 ---
 
-<p align="center"> 
-  Flows is a library that aim to make writing code concept flow based.
-  <br> 
-</p>
+`@skuldai/flows` is a small TypeScript library for flow-based architecture. A flow is an ordered list of named actions: each action is a plain function that takes the data returned by the previous one and returns the data for the next. Business logic is split into small steps that are easy to read and to test one by one, so code written by AI coding agents, and the pull requests that carry it, are easy to read, test and review. Hooks observe every flow and action (`PRE_FLOW`, `PRE_ACTION`, `POST_ACTION`, `POST_FLOW`, `EXCEPTION`, `ACTION_ATTEMPT`), ports hand shared dependencies (db clients, config, loggers) to every action, an `AbortSignal` cancels a flow between actions, and the `@skuldai/flows/core` entry has no Node built-ins, so it can be bundled for the browser.
+
+- [skuldai.com](https://skuldai.com) - Skuld AI
+- [Flows authoring guide](https://skuldai.com/guide) - how to write flows and actions
+- [Agents](https://skuldai.com/agents) - connect Claude Code, Cursor or Kiro over MCP
+- [flows-boilerplate](https://github.com/SkuldAI/flows-boilerplate) - starter project
+
+```ts
+import { Action, Flows, SupportedHooks } from '@skuldai/flows';
+
+type Order = { items: { price: number; qty: number }[] };
+type Priced = Order & { total: number };
+type Receipt = Priced & { discount: number; toPay: number };
+
+// an action is a small named function: data in, data out
+const calculateTotal: Action<Order, Priced> = ({ items = [] }) => {
+  const total = items.reduce((sum, item) => sum + item.price * item.qty, 0);
+  return { items, total };
+};
+
+const applyDiscount: Action<Priced, Receipt> = ({ items = [], total = 0 }) => {
+  const discount = total >= 100 ? 10 : 0;
+  return { items, total, discount, toPay: total - discount };
+};
+
+const flows = new Flows();
+flows.register('checkout', [calculateTotal, applyDiscount]);
+
+// a hook sees every step of every flow
+flows.hook(SupportedHooks.POST_ACTION, ({ flowName, i, actionFn, output }) => {
+  console.log(`${flowName}[${i}] ${actionFn.name}`, JSON.stringify(output));
+});
+
+flows.execute<any, any>('checkout', { items: [{ price: 60, qty: 2 }] }).then((receipt: Receipt) => {
+  console.log('to pay:', receipt.toPay);
+});
+```
+
+Output:
+
+```
+checkout[0] calculateTotal {"items":[{"price":60,"qty":2}],"total":120}
+checkout[1] applyDiscount {"items":[{"price":60,"qty":2}],"total":120,"discount":10,"toPay":110}
+to pay: 110
+```
+
+### When to use
+
+- Multi-step business logic (checkout, signup, booking, imports) that should read as a list of steps.
+- Data pipelines that run in one process, where each step can be tested alone.
+- Code written or reviewed with AI coding agents: one small action per step keeps every change easy to follow.
+- Code that needs one place to log, trace or measure every step, through hooks.
+
+### When not to use
+
+- Tiny scripts and one-off functions: a plain function is simpler.
+- Pure UI rendering: keep components as they are and call flows for the logic behind them.
+- Job queues or distributed workflows: flows run in memory, in one process, and are not saved. There is no queue, scheduler or built-in retry.
 
 ## 📝 Table of Contents
 

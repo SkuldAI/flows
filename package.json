@@ -1,12 +1,12 @@
 {
   "name": "@skuldai/flows",
   "version": "4.0.0",
-  "description": "Flows is a library that aim to make writing code concept flow based.",
+  "description": "Flow-based architecture for TypeScript: flows as ordered lists of named actions, with hooks, ports, cancellation and a browser entry.",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/SkuldAI/flows.git"
   },
-  "homepage": "https://github.com/SkuldAI/flows#readme",
+  "homepage": "https://skuldai.com",
   "bugs": {
     "url": "https://github.com/SkuldAI/flows/issues"
   },
@@ -45,12 +45,17 @@
     "flows",
     "flow based programming",
     "workflow framework",
-    "fbp"
+    "fbp",
+    "typescript",
+    "architecture",
+    "ai-agents",
+    "coding-agents",
+    "code-review",
+    "mcp",
+    "nodejs",
+    "pipeline"
   ],
-  "author": {
-    "name": "codinkit dev team",
-    "email": "dev@codinkit.com"
-  },
+  "author": "Skuld AI",
   "license": "MIT",
   "publishConfig": {
     "access": "public"
